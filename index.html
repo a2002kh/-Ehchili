@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول الكلام | Speech to Text Professional</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+</head>
+
+<body>
+    <div class="background-animation">
+        <canvas id="bg-canvas"></canvas>
+    </div>
+
+    <div class="glass-container">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-microphone-lines"></i>
+                <h1>احجيلي| Ehchili</h1>
+            </div>
+            <div class="header-controls" style="display: flex; align-items: center; gap: 1rem;">
+                <div class="theme-toggle">
+                    <i class="fa-solid fa-moon" id="theme-icon"></i>
+                </div>
+
+                <div id="user-auth" class="user-auth">
+                    <button id="login-btn" class="google-btn">
+                        <i class="fa-brands fa-google"></i>
+                        <span>تسجيل الدخول</span>
+                    </button>
+                    <div id="user-profile" class="user-profile hidden"
+                        style="display: flex; align-items: center; gap: 0.5rem;">
+                        <img src="https://ui-avatars.com/api/?name=User&background=random" alt="Profile"
+                            id="user-avatar"
+                            style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--primary-color);">
+                        <span id="user-name" style="font-size: 0.9rem; font-weight: bold;">User</span>
+                        <button id="logout-btn"
+                            style="background: none; border: none; color: #ef4444; cursor: pointer;"><i
+                                class="fa-solid fa-right-from-bracket"></i></button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="main-nav">
+            <button class="nav-btn active" data-tab="speech">
+                <i class="fa-solid fa-microphone-lines"></i> تحويل الصوت
+            </button>
+            <button class="nav-btn" data-tab="translate">
+                <i class="fa-solid fa-language"></i> الترجمة الفورية
+            </button>
+            <button class="nav-btn" data-tab="pdf">
+                <i class="fa-solid fa-file-pdf"></i> ترجمة PDF
+            </button>
+            <button class="nav-btn" data-tab="student">
+                <i class="fa-solid fa-graduation-cap"></i> فضاء الطلاب
+            </button>
+            <button class="nav-btn" data-tab="solvli">
+                <i class="fa-solid fa-headset"></i> سولفلي
+            </button>
+        </nav>
+
+        <main>
+            <!-- Speech Section -->
+            <div id="speech-section" class="tab-content active">
+                <section class="controls-section">
+                    <div class="status-indicator" id="status-indicator">
+                        <span class="status-dot"></span>
+                        <span class="status-text">جاهز للتسجيل</span>
+                    </div>
+
+                    <div class="mic-settings">
+                        <label for="mic-lang"><i class="fa-solid fa-globe"></i> لغة التحدث:</label>
+                        <select id="mic-lang">
+                            <option value="ar-SA">العربية</option>
+                            <option value="en-US">English</option>
+                        </select>
+                    </div>
+
+                    <div class="visualizer-container">
+                        <canvas id="visualizer"></canvas>
+                    </div>
+
+                    <div class="main-buttons">
+                        <button id="record-btn" class="action-btn record-btn">
+                            <i class="fa-solid fa-microphone"></i>
+                            <span>بدء التسجيل</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="output-section">
+                    <div class="live-text-area">
+                        <textarea id="transcript" placeholder="النص المقروء سيظهر هنا..." readonly></textarea>
+                        <div class="text-actions">
+                            <button class="icon-btn" id="copy-btn" title="نسخ النص"><i
+                                    class="fa-regular fa-copy"></i></button>
+                            <button class="icon-btn" id="clear-btn" title="مسح النص"><i
+                                    class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Translate Section -->
+            <div id="translate-section" class="tab-content">
+                <div class="translate-container">
+                    <div class="language-controls">
+                        <select id="source-lang">
+                            <option value="ar">العربية</option>
+                            <option value="en">English</option>
+                        </select>
+                        <button class="swap-lang-btn" id="swap-lang"><i
+                                class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                        <select id="target-lang">
+                            <option value="en">English</option>
+                            <option value="ar">العربية</option>
+                        </select>
+                    </div>
+
+                    <div class="translate-areas">
+                        <div class="input-area">
+                            <textarea id="source-text" placeholder="اكتب النص هنا..."></textarea>
+                        </div>
+                        <div class="output-area">
+                            <textarea id="target-text" placeholder="الترجمة ستظهر هنا..." readonly></textarea>
+                        </div>
+                    </div>
+
+                    <button id="translate-btn" class="action-btn translate-submit-btn">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>ترجم الآن</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PDF Translate Section -->
+            <div id="pdf-section" class="tab-content">
+                <div class="pdf-container">
+                    <div class="upload-area" id="drop-zone">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <h3>اسحب ملف PDF هنا</h3>
+                        <p>أو اضغط للاختيار</p>
+                        <input type="file" id="pdf-upload" accept=".pdf" hidden>
+                    </div>
+
+                    <div class="pdf-controls hidden" id="pdf-controls">
+                        <div class="language-controls">
+                            <select id="pdf-source-lang">
+                                <option value="ar">من: العربية</option>
+                                <option value="en">من: English</option>
+                            </select>
+                            <i class="fa-solid fa-arrow-left"></i> <!-- Icon direction RTL fixes visual flow -->
+                            <select id="pdf-target-lang">
+                                <option value="en">إلى: English</option>
+                                <option value="ar">إلى: العربية</option>
+                            </select>
+                        </div>
+                        <button id="translate-pdf-btn" class="action-btn">
+                            <i class="fa-solid fa-language"></i> ترجمة الملف
+                        </button>
+                    </div>
+
+                    <div class="translate-areas hidden" id="pdf-results">
+                        <div class="input-area">
+                            <h4>النص الأصلي</h4>
+                            <textarea id="pdf-source-content" readonly></textarea>
+                        </div>
+                        <div class="output-area">
+                            <h4>الترجمة</h4>
+                            <textarea id="pdf-target-content" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Section -->
+            <div id="student-section" class="tab-content">
+                <div class="student-container">
+                    <div class="lecture-input-area">
+                        <h3><i class="fa-solid fa-book-open"></i> ارفع ملف المحاضرة (PDF)</h3>
+
+                        <div class="upload-area" id="student-drop-zone">
+                            <i class="fa-solid fa-file-invoice"></i>
+                            <h3>اسحب ملف المحاضرة هنا</h3>
+                            <p>أو اضغط للاختيار</p>
+                            <input type="file" id="student-pdf-upload" accept=".pdf" hidden>
+                        </div>
+
+                        <!-- Hidden Textarea to store extracted text -->
+                        <textarea id="lecture-content" class="hidden"></textarea>
+
+                        <div class="student-controls" style="margin-top: 1.5rem;">
+                            <button id="analyze-lecture-btn" class="action-btn student-btn" disabled
+                                style="opacity: 0.5; pointer-events: none;">
+                                <i class="fa-solid fa-chart-pie"></i> تحليل وتلخيص
+                            </button>
+                            <button id="generate-mcq-btn" class="action-btn student-btn" disabled
+                                style="opacity: 0.5; pointer-events: none;">
+                                <i class="fa-solid fa-list-check"></i> أسئلة اختيارات (MCQ)
+                            </button>
+                            <button id="generate-tf-btn" class="action-btn student-btn" disabled
+                                style="opacity: 0.5; pointer-events: none;">
+                                <i class="fa-solid fa-check-double"></i> أسئلة صح/خطأ
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="analysis-result" class="analysis-box hidden">
+                        <h4><i class="fa-solid fa-lightbulb"></i> أهم النقاط والمفاهيم:</h4>
+                        <ul id="key-points-list"></ul>
+                    </div>
+
+                    <div id="quiz-container" class="quiz-area hidden">
+                        <div class="quiz-header">
+                            <h4><i class="fa-solid fa-pen-to-square"></i> اختبار تفاعلي</h4>
+                            <span id="quiz-score">النتيجة: 0 / 0</span>
+                        </div>
+                        <div id="questions-list">
+                            <!-- Questions Generated Here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Solvli Section -->
+            <div id="solvli-section" class="tab-content">
+                <div class="solvli-container">
+                    <div class="ai-avatar">
+                        <div class="avatar-ring"></div>
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+
+                    <h3 class="solvli-title">سولفلي.. شتحب تعرف اليوم؟</h3>
+                    <p class="solvli-subtitle">احجيلي عن اهتماماتك (تصميم، برمجة، رياضة، طبخ..) وراح انطيك الخلاصة!</p>
+
+                    <div class="solvli-interaction">
+                        <button id="solvli-mic-btn" class="solvli-mic">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <div class="wave-anim hidden" id="solvli-wave">
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <input type="text" id="solvli-input" placeholder="أو اكتب اللي ببالك هنا...">
+                        <button id="solvli-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+
+                    <div id="solvli-response" class="solvli-response hidden">
+                        <div class="response-header">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span>الاقتراحات الذكية:</span>
+                        </div>
+                        <div id="solvli-cards" class="response-cards">
+                            <!-- Cards will be injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="history-section">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> السجل السابق</h2>
+                <div class="history-list" id="history-list">
+                    <!-- History Initial State -->
+                    <div class="empty-state">
+                        <p>لا توجد تسجيلات سابقة</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer class="main-footer">
+            <p>للتواصل والمتابعة</p>
+            <a href="https://instagram.com/n9_42" target="_blank" class="social-link">
+                <i class="fa-brands fa-instagram"></i>
+                <span>n9_42</span>
+            </a>
+        </footer>
+    </div>
+
+    <!-- Welcome Modal -->
+    <div id="welcome-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fa-solid fa-hand-spock"></i>
+            </div>
+            <h2>يا هلا ومية هلا! 👋</h2>
+            <p>اهلا وسهلا بيك حب نورتنا راح يساعدك الموقع بتحويل كل كلامك الئ نص بكل دقه عالية</p>
+            <button id="close-modal-btn" class="welcome-btn">جربني </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
